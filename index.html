@@ -1,318 +1,276 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>My Schedule & Pay</title>
-<meta name="theme-color" content="#0f172a">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>My Schedule (Google Sheets)</title>
 <style>
-  :root { --pad: 14px; --gap: 10px; --radius: 14px; }
-  *{ box-sizing: border-box; }
-  body{ margin:0; background:#0f172a; color:#e5e7eb; font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif; }
-  header{
-    position: sticky; top:0; z-index:10; padding: 16px var(--pad);
-    background: linear-gradient(180deg, rgba(15,23,42,0.98) 0%, rgba(15,23,42,0.92) 100%);
-    border-bottom: 1px solid rgba(148,163,184,.16);
-    backdrop-filter: saturate(140%) blur(6px);
-  }
-  header h1{ margin:0; font-size:18px; letter-spacing:.2px; }
-  .container{ padding: var(--pad); display:grid; gap: var(--gap); }
-  section{
-    background:#111827; border:1px solid rgba(148,163,184,.18);
-    border-radius: var(--radius); padding: var(--pad);
-  }
-  h2{ margin:0 0 8px 0; font-size:16px;}
-  h3{ margin:14px 0 8px 0; font-size:14px; color:#a5b4fc;}
-  small,.muted{ color:#94a3b8; }
-  input, textarea, button, select{
-    width:100%; padding:10px 12px; border-radius:12px; border:1px solid #334155;
-    background:#0b1220; color:#e5e7eb; font-size:15px; outline:none;
-  }
-  input[type="number"]{ appearance: textfield; }
-  input:focus, textarea:focus{ border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,.15); }
-  textarea{ min-height:84px; resize:vertical; }
-  .row{ display:grid; grid-template-columns: repeat(2,1fr); gap: var(--gap);}
-  .row3{ display:grid; grid-template-columns: repeat(3,1fr); gap: var(--gap);}
-  .btn{ background:#6366f1; border:none; font-weight:600; cursor:pointer; }
-  .btn.secondary{ background:#0b1220; border:1px solid #334155;}
-  .btn.danger{ background:#ef4444; }
-  .btn:disabled{ opacity:.6; }
-  .kpis{ display:grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap);}
-  .kpi{ background:#0b1220; border:1px solid #334155; border-radius:12px; padding:12px;}
-  .kpi span{ display:block; font-size:12px; letter-spacing:.5px; text-transform:uppercase; color:#94a3b8;}
-  .kpi h4{ margin:6px 0 0 0; font-size:18px;}
-  .chips{ display:flex; gap:8px; overflow:auto; padding-bottom:6px;}
-  .chip{ min-width: 42px; text-align:center; padding:8px 10px; border-radius:10px; background:#0b1220; border:1px solid #334155; color:#cbd5e1;}
-  .chip.active{ background:#1e293b; border-color:#6366f1; color:#e0e7ff; }
-  .card{ background:#0b1220; border:1px solid #334155; border-radius:12px; padding:12px; }
-  .card h4{ margin:0; font-size:15px; }
-  .card small{ color:#94a3b8; }
-  .flex{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  .right{ text-align:right; }
-  .table{ width:100%; border-collapse:collapse; border-radius:10px; overflow:hidden; }
-  .table th, .table td{ padding:10px; border-bottom:1px solid #1f2937; text-align:left;}
-  .table th{ background:#0b1220; color:#9ca3af; font-weight:600;}
-  .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
-  .notice{ background:#0b1220; border-left:3px solid #6366f1; padding:10px 12px; border-radius:8px; }
-  .sticky-bottom{ position: sticky; bottom: 8px; display:grid; gap:8px; }
-  .success{ color:#10b981;}
-  .danger-txt{ color:#ef4444;}
+  :root{--pad:14px;--gap:10px;--radius:14px}
+  *{box-sizing:border-box} body{margin:0;background:#0f172a;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Inter,Roboto,Arial,sans-serif}
+  header{position:sticky;top:0;z-index:10;padding:16px var(--pad);background:rgba(15,23,42,.96);border-bottom:1px solid rgba(148,163,184,.16);backdrop-filter:saturate(140%) blur(6px)}
+  h1{margin:0;font-size:18px}
+  .container{padding:var(--pad);display:grid;gap:var(--gap)}
+  section{background:#111827;border:1px solid rgba(148,163,184,.18);border-radius:var(--radius);padding:var(--pad)}
+  h2{margin:0 0 8px 0;font-size:16px} small{color:#94a3b8}
+  input,button{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:#e5e7eb;font-size:15px;outline:none}
+  input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)} .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:var(--gap)}
+  .btn{background:#6366f1;border:none;font-weight:600;cursor:pointer} .btn.secondary{background:#0b1220;border:1px solid #334155}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)} .kpi{background:#0b1220;border:1px solid #334155;border-radius:12px;padding:12px}
+  .kpi span{display:block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#94a3b8} .kpi h4{margin:6px 0 0 0;font-size:18px}
+  table{width:100%;border-collapse:collapse} th,td{padding:10px;border-bottom:1px solid #1f2937;text-align:left} th{color:#9ca3af}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 </style>
 </head>
 <body>
-<header>
-  <h1>My Schedule & Pay</h1>
-</header>
+<header><h1>My Schedule (Google Sheets)</h1></header>
 <div class="container">
 
-<section id="totals">
-  <h2>Weekly Totals</h2>
+<section>
+  <h2>Load from Google Sheets (CSV)</h2>
+  <div class="row">
+    <input id="csvUrl" placeholder="Google Sheets CSV URL (File → Share → Publish to web → CSV)">
+    <input id="namePattern" placeholder="Name to find, e.g. Oleg or Oleg K." value="Oleg">
+    <button class="btn" id="loadBtn">Load all</button>
+  </div>
+  <small>Tip: you can also drop a CSV file onto this page.</small>
+  <div id="msg" style="margin-top:8px;color:#a5b4fc"></div>
+</section>
+
+<section>
+  <h2>Weekly totals</h2>
   <div class="kpis">
-    <div class="kpi"><span>Total hours</span><h4 id="k_totalH">0</h4></div>
-    <div class="kpi"><span>Regular hours</span><h4 id="k_regH">0</h4></div>
-    <div class="kpi"><span>OT hours</span><h4 id="k_otH">0</h4></div>
-    <div class="kpi"><span>COMP hours</span><h4 id="k_compH">0</h4></div>
-    <div class="kpi"><span>Payable hours</span><h4 id="k_payH">0</h4></div>
-    <div class="kpi"><span>Estimated gross ($)</span><h4 id="k_gross">0</h4></div>
+    <div class="kpi"><span>Total hours</span><h4 id="t_total">0</h4></div>
+    <div class="kpi"><span>Weeks counted</span><h4 id="t_weeks">0</h4></div>
+    <div class="kpi"><span>Avg per week</span><h4 id="t_avg">0</h4></div>
   </div>
 </section>
 
-<section id="dayCards">
-  <h2>My Schedule</h2>
-  <div id="cards"></div>
+<section>
+  <h2>All my shifts</h2>
+  <table id="tbl">
+    <thead><tr><th>Date</th><th>Day</th><th>Codes</th><th class="mono">Hours</th></tr></thead>
+    <tbody></tbody>
+  </table>
 </section>
 
-<section id="input">
-  <h2>Enter or paste your week</h2>
-  <div class="row">
-    <div>
-      <label>Paste 7 cells from Excel (Mon–Sun):</label>
-      <textarea id="paste" placeholder="Example: 6IV	CT	BUYER	6IV	OFF	..."></textarea>
-      <div class="flex">
-        <button class="btn secondary" id="parseBtn">Parse into days</button>
-        <small class="muted">Multiple codes per day? Use "/" (e.g., <span class="mono">7TRI/SSL X4HRS</span>).</small>
-      </div>
-    </div>
-    <div>
-      <label>Edit day codes (Mon–Sun):</label>
-      <div id="dayInputs" style="display:grid; grid-template-columns: repeat(7,1fr); gap:8px;"></div>
-      <small class="muted">OFF/empty = 0 hours.</small>
-    </div>
-  </div>
-</section>
+</div>
 
-<section id="settings">
-  <h2>Pay settings</h2>
-  <div class="row3">
-    <div>
-      <label>Base rate $/hour</label>
-      <input type="number" step="0.01" id="baseRate" placeholder="e.g., 21.50">
-    </div>
-    <div>
-      <label>OT threshold (hrs/week)</label>
-      <input type="number" step="1" id="otThreshold" value="40">
-    </div>
-    <div>
-      <label>OT multiplier</label>
-      <input type="number" step="0.1" id="otMultiplier" value="1.5">
-    </div>
-  </div>
-  <div class="row">
-    <div class="flex">
-      <input type="checkbox" id="useComp">
-      <label for="useComp">Use COMP time instead of OT pay</label>
-    </div>
-    <div>
-      <label>COMP accrual factor</label>
-      <input type="number" step="0.1" id="compRate" value="1.0">
-      <small class="muted">1.0 = hour-for-hour, 1.5 = like OT.</small>
-    </div>
-  </div>
-</section>
-
-<section id="msgraph">
-  <h2>Load directly from Excel (Microsoft 365)</h2>
-  <div class="notice" style="margin-bottom:10px;">
-    <small>
-      For security, Microsoft 365 does not allow password fields in public apps. Use Microsoft sign-in (OAuth). After the first sign-in, the app reuses your session and loads automatically.
-    </small>
-  </div>
-  <div class="row">
-    <div>
-      <label>Excel sharing URL</label>
-      <input id="shareUrl" placeholder="Paste SharePoint/OneDrive sharing link here">
-    </div>
-    <div>
-      <label>Worksheet name</label>
-      <input id="sheetName" placeholder="e.g., Blue/Green or Sheet1">
-    </div>
-  </div>
-  <div class="row3">
-    <div>
-      <label>Range address</label>
-      <input id="rangeAddr" placeholder="e.g., A10:Z40">
-    </div>
-    <div>
-      <label>Your name as in the sheet</label>
-      <input id="rowKey" placeholder="e.g., Oleg K.">
-    </div>
-    <div>
-      <label>Start column for Mon (A=1)</label>
-      <input id="monCol" type="number" min="1" step="1" placeholder="e.g., 13">
-    </div>
-  </div>
-
-  <h3>Azure AD (Entra ID) app</h3>
-  <div class="row3">
-    <div>
-      <label>Client ID</label>
-      <input id="msClientId" placeholder="Application (client) ID">
-    </div>
-    <div>
-      <label>Tenant</label>
-      <input id="msTenant" placeholder="lifebridgehealth.onmicrosoft.com or common">
-    </div>
-    <div>
-      <label>Login hint (your email)</label>
-      <input id="msLoginHint" placeholder="your.name@lifebridgehealth.org">
-    </div>
-  </div>
-  <div class="flex">
-    <button class="btn" id="msLoginBtn">Sign in with Microsoft</button>
-    <button class="btn secondary" id="msLoadBtn" disabled>Load from Excel</button>
-    <label class="flex" style="gap:6px; align-items:center;">
-      <input type="checkbox" id="autoLoad"> Auto-load week after sign-in
-    </label>
-    <small id="msMsg" class="muted"></small>
-  </div>
-  <small class="muted">Pro tip: add all values once, enable Auto-load. Next time the app opens, it will sign in silently (if session exists) and load your week without clicks.</small>
-</section>
-
-<section id="calc">
-  <h2>Calculate</h2>
-  <div class="sticky-bottom">
-    <button class="btn" id="calcBtn">Recalculate</button>
-    <small id="saveMsg" class="success"></small>
-  </div>
-  <div id="detail" style="display:none;">
-    <h3>Day-by-day breakdown</h3>
-    <table class="table" id="daysTable">
-      <thead>
-        <tr><th>Day</th><th>Codes</th><th class="right">Hours</th><th class="right">Rate $/h</th><th class="right">Amount $</th></tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</section>
-
-<footer style="padding:40px 12px; text-align:center; color:#94a3b8;">
-  v0.4-fix (English) — built for Oleg · Local-only storage
-</footer>
-
-<script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js" crossorigin="anonymous"></script>
 <script>
-(async function(){
-  const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-  const storageKey = "my-schedule-pay-v04-fix";
-  const defaults = {
-    baseRate: 21.50, otThreshold: 40, otMultiplier: 1.5, useComp:false, compRate:1.0,
-    dict: {"6IV":{hours:8,add:0,mult:1},"CT":{hours:8,add:0,mult:1},"BUYER":{hours:8,add:0,mult:1},"COMP":{hours:0,add:0,mult:1},"LR":{hours:8,add:0,mult:1},"LEV2":{hours:8,add:0,mult:1},"LEV3":{hours:8,add:0,mult:1},"6CAR":{hours:8,add:0,mult:1},"7TRI":{hours:8,add:0,mult:1},"7TRI TRAIN":{hours:8,add:0,mult:1},"SSL":{hours:0,add:0,mult:1},"ON":{hours:8,add:0,mult:1.1},"VAC":{hours:8,add:0,mult:1},"VAC1":{hours:8,add:0,mult:1},"OFF":{hours:0,add:0,mult:1},"TRAIN":{hours:8,add:0,mult:1}},
-    days:["","","","","","",""]
+(function(){
+  const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; // в твоём листе неделя начинается с Sun
+  const SHIFT = {
+    // start,end в часах с полуночи (8.5ч смена; будем брать объединение интервалов)
+    "6IV":[6.0,14.5], "6CAR":[6.0,14.5],
+    "LEV2":[7.0,15.5], "LEV3":[7.0,15.5], "7TRI":[7.0,15.5], "7 TRIAGE":[7.0,15.5],
+    "LR":[13.0,21.5],
+    "LIV":[14.5,23.0], "CT":[14.5,23.0],
+    // прочие считаем как 8h одиночные
   };
-  const $ = s => document.querySelector(s);
-  const $$ = s => Array.from(document.querySelectorAll(s));
-  function loadState(){ try{ const raw=localStorage.getItem(storageKey); return raw? Object.assign(structuredClone(defaults), JSON.parse(raw)) : structuredClone(defaults);}catch(e){ return structuredClone(defaults);} }
-  function saveState(){ localStorage.setItem(storageKey, JSON.stringify(state)); $("#saveMsg").textContent="Saved."; setTimeout(()=>$("#saveMsg").textContent="",1200); }
-  let state = loadState();
+  const SINGLE_8H = new Set(["CT","LR","LIV","LEV2","LEV3","7TRI","6IV","6CAR","BUYER","PROJ","TRAIN","VAC","VAC1","SICK","HOL","COMP","ON","ED","HOLD","HOLD2","SSL"]);
+  const OFF_WORDS = ["OFF","","—","-"];
 
-  // Build day inputs
-  const inputs = $("#dayInputs"); inputs.innerHTML="";
-  for(let i=0;i<7;i++){ const w=document.createElement("div"); const inp=document.createElement("input"); inp.placeholder=DAYS[i]; inp.value=state.days[i]||""; inp.dataset.dayIndex=i; w.appendChild(inp); inputs.appendChild(w); }
-  inputs.addEventListener("input", e=>{ if(e.target.dataset.dayIndex){ state.days[+e.target.dataset.dayIndex]=e.target.value; saveState(); renderCards(); recalc(); } });
+  const $ = s=>document.querySelector(s);
 
-  // Paste parse
-  $("#parseBtn").addEventListener("click", ()=>{ const raw=$("#paste").value; if(!raw) return; const cells=raw.split(/\t|\n/).filter(Boolean).slice(0,7); for(let i=0;i<7;i++){ const v=(cells[i]||"").trim(); inputs.querySelectorAll("input")[i].value=v; state.days[i]=v; } saveState(); renderCards(); recalc(); });
-
-  // Settings
-  $("#baseRate").value=state.baseRate; $("#otThreshold").value=state.otThreshold; $("#otMultiplier").value=state.otMultiplier; $("#useComp").checked=!!state.useComp; $("#compRate").value=state.compRate;
-  $$("#settings input").forEach(el=>el.addEventListener("input", ()=>{ state.baseRate=parseFloat($("#baseRate").value)||0; state.otThreshold=parseFloat($("#otThreshold").value)||40; state.otMultiplier=parseFloat($("#otMultiplier").value)||1.5; state.useComp=$("#useComp").checked; state.compRate=parseFloat($("#compRate").value)||1.0; saveState(); recalc(); }));
-
-  // Schedule cards
-  function renderCards(){ const wrap=$("#cards"); wrap.innerHTML=""; for(let i=0;i<7;i++){ const codes=(state.days[i]||"").trim(); const h=parseCell(codes).hours; const card=document.createElement("div"); card.className="card"; card.innerHTML=`<h4>${DAYS[i]}</h4><div class="muted" style="margin-top:6px;">${codes?`<div class="mono">${escapeHtml(codes)}</div>`:`<div>Not scheduled</div><small>No available shifts</small>`}</div><div class="right" style="margin-top:6px; font-weight:600;">${h.toFixed(2)} h</div>`; wrap.appendChild(card);} }
-  function escapeHtml(s){ return s.replaceAll("&","&amp;").replaceAll("<","&lt;"); }
-  renderCards();
-
-  function parseCell(cell){ let hours=0, add=0, mult=1; const raw=(cell||"").trim().toUpperCase(); if(!raw || raw==="OFF"||raw==="—"||raw==="-") return {hours:0,add:0,mult:1}; const parts=raw.split(/[\/]/).map(s=>s.trim()).filter(Boolean); for(let p of parts){ const m=/X\s*(\d+(?:\.\d+)?)\s*HRS?/.exec(p); if(m){ hours+=parseFloat(m[1]); continue; } p=p.replace(/\(.*?\)/g,"").trim(); const rec=state.dict[p] || {hours:8,add:0,mult:1}; hours+=rec.hours; add=Math.max(add, rec.add); mult*=rec.mult; } return {hours,add,mult}; }
-
-  function recalc(){ const parsed=state.days.map(parseCell); const dayH=parsed.map(p=>p.hours); const total=dayH.reduce((a,b)=>a+b,0); let reg=0,ot=0,comp=0,gross=0; let remaining=Math.min(total, state.otThreshold); for(let i=0;i<7;i++){ const h=dayH[i]; const rate=(state.baseRate+parsed[i].add)*parsed[i].mult; let r=0,o=0; if(remaining>0){ r=Math.min(remaining,h); remaining-=r; } o=h-r; if(state.useComp){ comp+=o*state.compRate; gross+=r*rate; } else { ot+=o; gross+=r*rate + o*rate*state.otMultiplier; } reg+=r; }
-    $("#k_totalH").textContent=total.toFixed(2); $("#k_regH").textContent=reg.toFixed(2); $("#k_otH").textContent=ot.toFixed(2); $("#k_compH").textContent=comp.toFixed(2); $("#k_payH").textContent=(state.useComp?reg:reg+ot).toFixed(2); $("#k_gross").textContent=gross.toFixed(2);
-    const tbody = $("#daysTable tbody"); tbody.innerHTML=""; for(let i=0;i<7;i++){ const rate=(state.baseRate+parsed[i].add)*parsed[i].mult; const tr=document.createElement("tr"); tr.innerHTML=`<td>${DAYS[i]}</td><td class="mono">${escapeHtml(state.days[i]||"")||"—"}</td><td class="right">${dayH[i].toFixed(2)}</td><td class="right">${rate.toFixed(2)}</td><td class="right">—</td>`; tbody.appendChild(tr); } $("#detail").style.display="block";
-  }
-  $("#calcBtn").addEventListener("click", recalc); recalc();
-
-  // MSAL login & Graph
-  let msalInstance=null, account=null, accessToken=null;
-  const scopes=["Files.Read","User.Read","offline_access"];
-  function buildMsal(){ const clientId=$("#msClientId").value.trim(); const tenant=$("#msTenant").value.trim() || "common"; if(!clientId) return null; const cfg={ auth:{ clientId, authority:`https://login.microsoftonline.com/${tenant}`, redirectUri: window.location.origin + window.location.pathname }, cache:{ cacheLocation:"localStorage", storeAuthStateInCookie:false } }; return new msal.PublicClientApplication(cfg); }
-  function msg(t,err){ const el=$("#msMsg"); el.textContent=t; el.className=err?"danger-txt":"success"; }
-
-  $("#msLoginBtn").addEventListener("click", async ()=>{
-    try{
-      msalInstance = buildMsal(); if(!msalInstance) return msg("Enter Client ID.", true);
-      const loginHint = $("#msLoginHint").value.trim() || undefined;
-      const resp = await msalInstance.loginPopup({scopes, loginHint});
-      account = resp.account; msg("Signed in.", false);
-      $("#msLoadBtn").disabled=false;
-      state.msClientId=$("#msClientId").value.trim(); state.msTenant=$("#msTenant").value.trim(); state.msLoginHint=$("#msLoginHint").value.trim(); saveState();
-      if($("#autoLoad").checked) await loadFromExcel();
-    }catch(e){ msg("Sign-in failed: "+(e.message||e), true); }
-  });
-
-  $("#msLoadBtn").addEventListener("click", loadFromExcel);
-
-  async function loadFromExcel(){
-    try{
-      if(!msalInstance){ msalInstance=buildMsal(); }
-      const accs=msalInstance.getAllAccounts(); if(accs.length>0) account=accs[0];
-      const tokenResp = await msalInstance.acquireTokenSilent({scopes, account}); accessToken=tokenResp.accessToken;
-      const shareUrl=$("#shareUrl").value.trim(), sheet=$("#sheetName").value.trim(), addr=$("#rangeAddr").value.trim(), rowKey=$("#rowKey").value.trim(), monCol=parseInt($("#monCol").value,10);
-      if(!shareUrl||!sheet||!addr||!rowKey||!monCol) return msg("Fill all Excel fields.", true);
-      const driveItem = await graph(`/shares/${encodeSharingUrl(shareUrl)}/driveItem`);
-      const driveId = driveItem.parentReference.driveId; const itemId = driveItem.id;
-      const range = await graph(`/drives/${driveId}/items/${itemId}/workbook/worksheets('${encodeURIComponent(sheet)}')/range(address='${addr}')`);
-      const values = range.values || [];
-      let targetRow = values.findIndex(row => row.some(c => String(c).trim().toUpperCase()===rowKey.toUpperCase()));
-      if(targetRow<0) return msg("Row not found for: "+rowKey, true);
-      const row = values[targetRow]; const out=[];
-      for(let i=0;i<7;i++){ out.push(String(row[(monCol-1)+i]||"").trim()); }
-      for(let i=0;i<7;i++){ inputs.querySelectorAll("input")[i].value=out[i]; state.days[i]=out[i]; }
-      saveState(); renderCards(); recalc(); msg("Loaded week from Excel.", false);
-    }catch(e){ msg("Graph error: "+(e.message||e), true); }
-  }
-
-  function encodeSharingUrl(url){ const base64 = btoa(url).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); return "u!"+base64; }
-  async function graph(path){ const res = await fetch("https://graph.microsoft.com/v1.0"+path, { headers:{ Authorization:"Bearer "+accessToken } }); if(!res.ok){ throw new Error(await res.text()||res.statusText); } return await res.json(); }
-
-  // Deep-link query params (optional)
-  const qp = Object.fromEntries(new URLSearchParams(location.search).entries());
-  assignIf(qp.client, "#msClientId"); assignIf(qp.tenant, "#msTenant"); assignIf(qp.login, "#msLoginHint");
-  assignIf(qp.share, "#shareUrl"); assignIf(qp.sheet, "#sheetName"); assignIf(qp.range, "#rangeAddr"); assignIf(qp.row, "#rowKey"); assignIf(qp.mon, "#monCol");
-  if(qp.auto==="1"){ $("#autoLoad").checked = true; state.autoLoad=true; saveState(); }
-
-  // Silent sign-in (will still require HTTPS hosting for Microsoft)
-  try{
-    if($("#msClientId").value){
-      msalInstance = buildMsal();
-      const accs = msalInstance.getAllAccounts();
-      if(accs.length>0){
-        account = accs[0];
-        await msalInstance.acquireTokenSilent({scopes, account});
-        $("#msLoadBtn").disabled=true; // на file:// всё равно не получится загрузить из Graph
+  // CSV -> 2D array
+  function parseCSV(text){
+    const rows=[]; let i=0, cur=[], cell="", inQ=false;
+    while(i<text.length){
+      const c=text[i++];
+      if(inQ){
+        if(c=='"'){
+          if(text[i]=='"'){ cell+='"'; i++; } else { inQ=false; }
+        } else cell+=c;
+      }else{
+        if(c=='"'){ inQ=true; }
+        else if(c==','){ cur.push(cell); cell=""; }
+        else if(c=='\n'){ cur.push(cell); rows.push(cur); cur=[]; cell=""; }
+        else if(c=='\r'){ /* ignore */ }
+        else cell+=c;
       }
     }
-  }catch(e){ /* ignore */ }
+    cur.push(cell); rows.push(cur);
+    return rows;
+  }
 
-  function assignIf(val, sel){ if(val){ $(sel).value = val; } }
+  // найти все колонки-дат (в строке где >=5 ячеек формата m/d или m/d/yy)
+  function detectDateColumns(rows){
+    const cols=[]; // {col, date}
+    const dateRe = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*$/;
+    for(let r=0;r<rows.length;r++){
+      let matches=0;
+      for(let c=0;c<rows[r].length;c++){
+        const v=String(rows[r][c]||"").trim();
+        const m = dateRe.exec(v);
+        if(m){ matches++; }
+      }
+      if(matches>=5){
+        // эта строка — "шапка" с датами. Запишем даты по всем колонкам
+        for(let c=0;c<rows[r].length;c++){
+          const v=String(rows[r][c]||"").trim();
+          const m = dateRe.exec(v);
+          if(m){
+            const mm=+m[1], dd=+m[2], yy=m[3]? +m[3] : guessYear(mm,dd);
+            const y = yy<100 ? (2000+yy) : yy;
+            const d = new Date(y, mm-1, dd);
+            cols.push({col:c, date:d});
+          }
+        }
+      }
+    }
+    // уберём дубликаты по col (если было несколько шапок)
+    const byCol=new Map();
+    for(const x of cols){ if(!byCol.has(x.col)) byCol.set(x.col,x); }
+    return [...byCol.values()].sort((a,b)=>a.col-b.col);
+  }
+  function guessYear(mm,dd){
+    const today=new Date(); // простая эвристика: ближайшие ±6 мес
+    let y=today.getFullYear();
+    const d=new Date(y,mm-1,dd), diff=(d-today)/86400000;
+    if(diff<-200) y++; if(diff>200) y--;
+    return y;
+  }
+
+  // найти строки с кодами (лево — подписи типа "LEV3 (7A - 330)" )
+  function detectCodeRows(rows){
+    const codeRows=[];
+    const codeRe=/(6IV|6CAR|LEV2|LEV3|7TRI|LR|LIV|CT)\b/i;
+    for(let r=0;r<rows.length;r++){
+      const left = String(rows[r][0]||"").toUpperCase();
+      if(codeRe.test(left)) codeRows.push(r);
+    }
+    return codeRows;
+  }
+  function normalizeCodeFromLabel(label){
+    const s=String(label||"").toUpperCase();
+    if(s.includes("6IV")) return "6IV";
+    if(s.includes("6 CAR")||s.includes("6CAR")) return "6CAR";
+    if(s.includes("LEV2")) return "LEV2";
+    if(s.includes("LEV3")) return "LEV3";
+    if(s.includes("7 TRI")||s.includes("7TRI")) return "7TRI";
+    if(s.includes(" LR")||s.startsWith("LR")) return "LR";
+    if(s.includes("LIV")) return "LIV";
+    if(s.includes(" CT")||s.startsWith("CT")) return "CT";
+    return s.split(" ")[0]; // fallback
+  }
+
+  function parseDayCodes(cellValue, namePattern){
+    // ячейки содержат имена; если там "Oleg", значит этот день ты на этой строке (код строки)
+    const v = String(cellValue||"");
+    return v.toUpperCase().includes(namePattern.toUpperCase());
+  }
+
+  function hoursForCodes(codes){
+    if(codes.length===0) return 0;
+    if(codes.length===1){
+      const c=codes[0];
+      if(OFF_WORDS.includes(c)) return 0;
+      return 8;
+    }
+    // double
+    const a = SHIFT[codes[0]] || null;
+    const b = SHIFT[codes[1]] || null;
+    if(a && b){
+      const start=Math.min(a[0],b[0]), end=Math.max(a[1],b[1]);
+      let h=end-start; // объединение интервалов
+      // округлим к 0.5 и ограничим 16
+      h = Math.round(h*2)/2;
+      if(h>16) h=16;
+      if(h<0) h=16; // защита на случай кривых интервалов
+      return h;
+    }
+    // если один из кодов неизвестен — по умолчанию 16
+    return 16;
+  }
+
+  function buildSchedule(rows, namePattern){
+    const dateCols = detectDateColumns(rows);
+    const codeRows = detectCodeRows(rows);
+    const out=[];
+    for(const dc of dateCols){
+      const codes=[];
+      for(const r of codeRows){
+        const label = rows[r][0];
+        const cell = rows[r][dc.col];
+        if(parseDayCodes(cell, namePattern)){
+          const code = normalizeCodeFromLabel(label);
+          codes.push(code);
+          if(codes.length===2) break; // максимум две смены в день
+        }
+      }
+      if(codes.length>0){
+        const hrs = hoursForCodes(codes);
+        out.push({date:dc.date, codes:codes.join("/"), hours:hrs});
+      }else{
+        out.push({date:dc.date, codes:"", hours:0});
+      }
+    }
+    // отсортируем по дате
+    out.sort((a,b)=>a.date-b.date);
+    return out;
+  }
+
+  function renderSchedule(list){
+    const tbody = $("#tbl tbody"); tbody.innerHTML="";
+    let total=0;
+    for(const row of list){
+      const tr=document.createElement("tr");
+      const d=row.date, day=DAYS[d.getDay()];
+      tr.innerHTML=`<td>${d.toLocaleDateString()}</td><td>${day}</td><td>${row.codes||"—"}</td><td class="mono">${row.hours.toFixed(1)}</td>`;
+      tbody.appendChild(tr);
+      total+=row.hours;
+    }
+    // агрегаты по неделям (Sun–Sat)
+    const byWeek=new Map();
+    for(const r of list){
+      const d=new Date(r.date); // начало недели — воскресенье
+      const diff=d.getDay(); // 0..6, где 0=Sun
+      const wkStart=new Date(d); wkStart.setDate(d.getDate()-diff); wkStart.setHours(0,0,0,0);
+      const key=wkStart.toISOString().slice(0,10);
+      byWeek.set(key, (byWeek.get(key)||0)+r.hours);
+    }
+    const weeks=[...byWeek.values()];
+    const weeksCount=weeks.length;
+    const avg=weeksCount? (weeks.reduce((a,b)=>a+b,0)/weeksCount) : 0;
+    $("#t_total").textContent= total.toFixed(1);
+    $("#t_weeks").textContent= weeksCount;
+    $("#t_avg").textContent= avg.toFixed(1);
+  }
+
+  async function loadFromUrl(url){
+    $("#msg").textContent="Loading CSV…";
+    const resp = await fetch(url);
+    if(!resp.ok) throw new Error("HTTP "+resp.status);
+    const text = await resp.text();
+    $("#msg").textContent="Parsing…";
+    const rows = parseCSV(text);
+    const schedule = buildSchedule(rows, $("#namePattern").value.trim()||"Oleg");
+    renderSchedule(schedule);
+    $("#msg").textContent="Done.";
+  }
+
+  $("#loadBtn").addEventListener("click", ()=>{
+    const url=$("#csvUrl").value.trim();
+    if(!url){ $("#msg").textContent="Paste Google Sheets CSV URL."; return; }
+    loadFromUrl(url).catch(e=>$("#msg").textContent="Error: "+e.message);
+  });
+
+  // Drag & drop локального CSV (на случай если URL не хочется публиковать)
+  window.addEventListener("dragover", e=>{e.preventDefault();});
+  window.addEventListener("drop", e=>{
+    e.preventDefault();
+    const f=e.dataTransfer.files[0];
+    if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const rows=parseCSV(rd.result);
+        const schedule=buildSchedule(rows, $("#namePattern").value.trim()||"Oleg");
+        renderSchedule(schedule);
+        $("#msg").textContent="Loaded from local CSV.";
+      }catch(err){ $("#msg").textContent="Parse error: "+err.message; }
+    };
+    rd.readAsText(f);
+  });
 })();
 </script>
 </body>
